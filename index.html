@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeScan — Cybersecurity Toolkit</title>
+  <meta name="description" content="SafeScan: Instant rule-based URL, email, file, and phone number security scanning. No AI required." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+  <!-- ===== TOAST CONTAINER ===== -->
+  <div id="toast-container"></div>
+
+  <!-- ===== MODAL OVERLAY ===== -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-icon">⚠️</div>
+      <h3 id="modal-title">Warning</h3>
+      <p id="modal-body">This site may be unsafe.</p>
+      <button class="btn-primary" onclick="closeModal()">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- ===== HERO SECTION ===== -->
+  <main class="hero">
+    <div class="hero-bg-grid"></div>
+    <div class="hero-orb orb-1"></div>
+    <div class="hero-orb orb-2"></div>
+
+    <div class="hero-content">
+      <div class="logo-badge">
+        <span class="logo-icon">🛡️</span>
+        <span class="logo-text">SafeScan</span>
+      </div>
+      <h1 class="hero-title">
+        Your Instant<br />
+        <span class="gradient-text">Cybersecurity Shield</span>
+      </h1>
+      <p class="hero-subtitle">Real-time threat detection powered by <strong>Gemini 2.5 Flash</strong> — instantaneous AI analysis of links, emails, and files.</p>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <span class="stat-num">0ms</span>
+          <span class="stat-label">Response Time</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">100%</span>
+          <span class="stat-label">Offline Ready</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">8</span>
+          <span class="stat-label">Security Tools</span>
+        </div>
+      </div>
+      <p class="hero-cta-hint">
+        <span class="pulse-dot"></span> Click the shield button →
+      </p>
+    </div>
+  </main>
+
+  <!-- ===== FLOATING ACTION BUTTON ===== -->
+  <button id="fab" class="fab" title="Open SafeScan Toolkit">
+    <span class="fab-icon">🛡️</span>
+    <span class="fab-ripple"></span>
+  </button>
+
+  <!-- ===== FLOATING SIDEBAR ===== -->
+  <aside id="sidebar" class="sidebar" aria-label="SafeScan Toolkit">
+    <!-- Sidebar Header (drag handle) -->
+    <div class="sidebar-header" id="sidebar-header">
+      <div class="drag-handle-dots" title="Drag to move">
+        <div class="drag-dot-row"><div class="drag-dot"></div><div class="drag-dot"></div></div>
+        <div class="drag-dot-row"><div class="drag-dot"></div><div class="drag-dot"></div></div>
+        <div class="drag-dot-row"><div class="drag-dot"></div><div class="drag-dot"></div></div>
+      </div>
+      <div class="sidebar-logo">
+        <span>🛡️</span>
+        <div>
+          <div class="sidebar-title">SafeScan</div>
+          <div id="api-status-badge" class="api-badge basic">🔴 No API Key</div>
+        </div>
+      </div>
+      <button class="sidebar-close" id="sidebar-close-btn" onclick="toggleSidebar()" title="Close">✕</button>
+    </div>
+
+    <!-- Nav Menu -->
+    <nav class="sidebar-nav">
+      <button class="nav-btn active" data-panel="url" onclick="showPanel('url')">
+        <span class="nav-icon">🔗</span><span>URL Scanner</span>
+      </button>
+      <button class="nav-btn" data-panel="email" onclick="showPanel('email')">
+        <span class="nav-icon">📧</span><span>Email Scanner</span>
+      </button>
+      <button class="nav-btn" data-panel="file" onclick="showPanel('file')">
+        <span class="nav-icon">📁</span><span>File Checker</span>
+      </button>
+      <button class="nav-btn" data-panel="phone" onclick="showPanel('phone')">
+        <span class="nav-icon">📱</span><span>Phone Checker</span>
+      </button>
+      <button class="nav-btn" data-panel="safety" onclick="showPanel('safety')">
+        <span class="nav-icon">🛡️</span><span>Safety Mode</span>
+      </button>
+      <button class="nav-btn" data-panel="scam" onclick="showPanel('scam')">
+        <span class="nav-icon">🚨</span><span>Scam Alerts</span>
+      </button>
+      <button class="nav-btn" data-panel="chat" onclick="showPanel('chat')">
+        <span class="nav-icon">💬</span><span>Chat Bot</span>
+      </button>
+      <button class="nav-btn" data-panel="settings" onclick="showPanel('settings')">
+        <span class="nav-icon">⚙️</span><span>Settings</span>
+      </button>
+    </nav>
+
+    <!-- ===== PANELS ===== -->
+    <div class="panel-container">
+
+      <!-- URL SCANNER PANEL -->
+      <div id="panel-url" class="panel active">
+        <div class="panel-header">
+          <span class="panel-icon">🔗</span>
+          <h2>URL Scanner</h2>
+        </div>
+        <p class="panel-desc">Analyze URLs for phishing patterns, suspicious keywords, and risky domains — instantly.</p>
+        <div class="input-group">
+          <input type="url" id="url-input" class="input-field" placeholder="https://example.com" />
+          <button class="btn-scan" id="url-scan-btn" onclick="scanURL()">
+            <span id="url-btn-text">Scan URL</span>
+            <span id="url-spinner" class="spinner hidden"></span>
+          </button>
+        </div>
+        <div id="url-result" class="result-box hidden">
+          <div class="risk-header">
+            <span>Risk Score</span>
+            <span id="url-score-label" class="score-label">0%</span>
+          </div>
+          <div class="progress-bar-track">
+            <div id="url-progress" class="progress-bar"></div>
+          </div>
+          <div id="url-verdict" class="verdict"></div>
+          <div id="url-explanation" class="explanation"></div>
+          <div id="url-highlights" class="highlights"></div>
+        </div>
+        <div class="no-key-banner hidden">
+          🔑 <strong>API Key Required</strong> — Add your Gemini key in <button class="no-key-link" onclick="showPanel('settings')">⚙ Settings</button> to enable AI scanning.
+        </div>
+      </div>
+
+      <!-- EMAIL SCANNER PANEL -->
+      <div id="panel-email" class="panel">
+        <div class="panel-header">
+          <span class="panel-icon">📧</span>
+          <h2>Email Scanner</h2>
+        </div>
+        <p class="panel-desc">Paste email content to detect phishing language, urgency tactics, and scam indicators.</p>
+        <textarea id="email-input" class="input-field textarea" placeholder="Paste full email content here..."></textarea>
+        <button class="btn-scan" id="email-scan-btn" onclick="scanEmail()">
+          <span id="email-btn-text">Analyze Email</span>
+          <span id="email-spinner" class="spinner hidden"></span>
+        </button>
+        <div id="email-result" class="result-box hidden">
+          <div class="risk-header">
+            <span>Risk Score</span>
+            <span id="email-score-label" class="score-label">0%</span>
+          </div>
+          <div class="progress-bar-track">
+            <div id="email-progress" class="progress-bar"></div>
+          </div>
+          <div id="email-verdict" class="verdict"></div>
+          <div id="email-highlights" class="highlights"></div>
+          <div id="email-explanation" class="explanation"></div>
+        </div>
+        <div class="no-key-banner hidden">
+          🔑 <strong>API Key Required</strong> — Add your Gemini key in <button class="no-key-link" onclick="showPanel('settings')">⚙ Settings</button> to enable AI analysis.
+        </div>
+      </div>
+
+      <!-- FILE CHECKER PANEL -->
+      <div id="panel-file" class="panel">
+        <div class="panel-header">
+          <span class="panel-icon">📁</span>
+          <h2>File Checker</h2>
+        </div>
+        <p class="panel-desc">Check file extensions for known dangerous types — no file is uploaded.</p>
+        <div class="file-drop-zone" id="file-drop-zone" onclick="document.getElementById('file-input').click()">
+          <div class="file-drop-icon">📂</div>
+          <div class="file-drop-text">Click or drop a file here</div>
+          <div class="file-drop-sub">Only name & type are checked — contents stay on your device</div>
+          <input type="file" id="file-input" class="hidden" onchange="checkFile(this)" />
+        </div>
+        <div id="file-result" class="result-box hidden">
+          <div id="file-name-display" class="file-name-display"></div>
+          <div id="file-verdict" class="verdict"></div>
+          <div id="file-explanation" class="explanation"></div>
+          <ul id="file-highlights" class="highlights"></ul>
+        </div>
+        <div class="no-key-banner hidden">
+          🔑 <strong>API Key Required</strong> — Add your Gemini key in <button class="no-key-link" onclick="showPanel('settings')">⚙ Settings</button> to analyze files with AI.
+        </div>
+      </div>
+
+      <!-- PHONE CHECKER PANEL -->
+      <div id="panel-phone" class="panel">
+        <div class="panel-header">
+          <span class="panel-icon">📱</span>
+          <h2>Phone Checker</h2>
+        </div>
+        <p class="panel-desc">Check if a phone number is suspicious, invalid, or associated with known scam patterns.</p>
+        <div class="input-group">
+          <input type="tel" id="phone-input" class="input-field" placeholder="+1 555 000 0000" />
+          <button class="btn-scan" id="phone-scan-btn" onclick="checkPhone()">
+            <span id="phone-btn-text">Check Number</span>
+            <span id="phone-spinner" class="spinner hidden"></span>
+          </button>
+        </div>
+        <div id="phone-result" class="result-box hidden">
+          <div class="risk-header">
+            <span>Risk Score</span>
+            <span id="phone-score-label" class="score-label">0%</span>
+          </div>
+          <div class="progress-bar-track">
+            <div id="phone-progress" class="progress-bar"></div>
+          </div>
+          <div id="phone-verdict" class="verdict"></div>
+          <div id="phone-explanation" class="explanation"></div>
+          <div id="phone-highlights" class="highlights"></div>
+        </div>
+        <div class="no-key-banner hidden">
+          🔑 <strong>API Key Required</strong> — Add your Gemini key in <button class="no-key-link" onclick="showPanel('settings')">⚙ Settings</button> to verify phone numbers.
+        </div>
+        <div class="info-card">
+          <span>ℹ️</span>
+          <span>AI analyzes number length, patterns, generic indicators, and known scam formats.</span>
+        </div>
+      </div>
+
+      <!-- SAFETY MODE PANEL -->
+      <div id="panel-safety" class="panel">
+        <div class="panel-header">
+          <span class="panel-icon">🛡️</span>
+          <h2>Safety Mode</h2>
+        </div>
+        <p class="panel-desc">Automatically monitor the current page URL and alert you when risks are detected.</p>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Real-Time Protection</div>
+            <div class="toggle-sub" id="safety-status-text">Protection is currently OFF</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="safety-toggle" onchange="toggleSafetyMode(this)" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div id="safety-result" class="result-box hidden">
+          <div class="risk-header">
+            <span>Current Page Risk</span>
+            <span id="safety-score-label" class="score-label">0%</span>
+          </div>
+          <div class="progress-bar-track">
+            <div id="safety-progress" class="progress-bar"></div>
+          </div>
+          <div id="safety-verdict" class="verdict"></div>
+          <div id="safety-url-display" class="explanation"></div>
+        </div>
+        <div class="no-key-banner hidden">
+          🔑 <strong>API Key Required</strong> — Add your Gemini key in <button class="no-key-link" onclick="showPanel('settings')">⚙ Settings</button> to enable protection.
+        </div>
+        <div class="info-card">
+          <span>⚡</span>
+          <span>Safety Mode uses <strong>Gemini 2.5 Flash</strong> to scan <code>window.location.href</code> every 15 seconds.</span>
+        </div>
+      </div>
+
+      <!-- SCAM ALERTS PANEL -->
+      <div id="panel-scam" class="panel">
+        <div class="panel-header">
+          <span class="panel-icon">🚨</span>
+          <h2>Scam Alerts</h2>
+        </div>
+        <div class="alerts-toolbar">
+          <p class="panel-desc" style="margin:0">Latest reported scam campaigns</p>
+          <label class="toggle-switch small">
+            <input type="checkbox" id="notif-toggle" onchange="toggleNotifications(this)" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div id="scam-list" class="scam-list"></div>
+      </div>
+
+      <!-- CHAT BOT PANEL -->
+      <div id="panel-chat" class="panel chat-panel">
+        <div class="panel-header">
+          <span class="panel-icon">💬</span>
+          <h2>Chat Bot</h2>
+        </div>
+        <div class="no-key-banner hidden" style="margin-bottom:0.5rem">
+          🔑 <strong>API Key Required</strong> — Add your Gemini key in <button class="no-key-link" onclick="showPanel('settings')">⚙ Settings</button> to chat with AI.
+        </div>
+        <div id="chat-messages" class="chat-messages"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" class="input-field" placeholder="e.g. What is phishing?"
+            onkeydown="if(event.key==='Enter') sendChat()" />
+          <button class="btn-chat-send" onclick="sendChat()" title="Send">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- SETTINGS PANEL -->
+      <div id="panel-settings" class="panel">
+        <div class="panel-header">
+          <span class="panel-icon">⚙️</span>
+          <h2>Settings</h2>
+        </div>
+        <p class="panel-desc">Configure your Gemini API key to enable AI scanning powered by Gemini 2.5 Flash.</p>
+        <div class="settings-section">
+          <label class="settings-label">Gemini API Key</label>
+          <div class="input-group">
+            <input type="password" id="api-key-input" class="input-field" placeholder="AIzaSy..." />
+            <button class="btn-scan" onclick="saveApiKey()">Save</button>
+          </div>
+          <div id="api-key-status" class="api-status-msg"></div>
+          <button class="btn-test-key" id="test-key-btn" onclick="testApiKey()">
+            <span id="test-key-text">🔌 Test API Key</span>
+            <span id="test-key-spinner" class="spinner hidden"></span>
+          </button>
+          <div id="test-key-result" class="test-key-result hidden"></div>
+        </div>
+        <div class="info-card">
+          <span>🔒</span>
+          <span>Your key is stored only in your browser's <code>localStorage</code> and never sent to our servers.</span>
+        </div>
+        <div class="settings-section">
+          <label class="settings-label">Appearance</label>
+          <div class="accent-picker">
+            <button class="accent-btn" style="--ac:#00c8ff" onclick="setAccent('#00c8ff','#7b2fff')" title="Blue/Purple"></button>
+            <button class="accent-btn" style="--ac:#00ffb3" onclick="setAccent('#00ffb3','#0066ff')" title="Cyan/Blue"></button>
+            <button class="accent-btn" style="--ac:#ff6b35" onclick="setAccent('#ff6b35','#ff1f71')" title="Orange/Red"></button>
+            <button class="accent-btn" style="--ac:#a855f7" onclick="setAccent('#a855f7','#ec4899')" title="Purple/Pink"></button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <button class="btn-danger" onclick="clearAllData()">🗑️ Clear All Saved Data</button>
+        </div>
+      </div>
+
+    </div><!-- end panel-container -->
+  </aside>
+
+  <script src="geminiService.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
